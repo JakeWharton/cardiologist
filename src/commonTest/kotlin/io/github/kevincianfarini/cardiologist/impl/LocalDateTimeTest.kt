@@ -405,6 +405,18 @@ class LocalDateTimeTest {
     )
 
     @Test
+    fun schedules_day_of_week_from_same_day_of_week_advances_one_week() = assertEquals(
+        expected = LocalDateTime(2026, Month.DECEMBER, 27, 4, 0, 0, 0), // Sunday.
+        actual = LocalDateTime(2026, Month.DECEMBER, 20, 4, 0, 0, 0).nextMatch {
+            // LocalDateTime(2026, Month.DECEMBER, 20, 4, 0, 0, 0) is December 20th, 2026 at 4AM; a Sunday.
+            atHours(4)
+            atMinutes(0)
+            atSeconds(0)
+            onDaysOfWeek(DayOfWeek.SUNDAY)
+        }
+    )
+
+    @Test
     fun github_issue_151() = assertEquals(
         expected = LocalDateTime(2025, 7, 25, 13, 15, 0),
         actual = LocalDateTime(2025, 7, 25, 13, 14, 8, 89612504).nextMatch {

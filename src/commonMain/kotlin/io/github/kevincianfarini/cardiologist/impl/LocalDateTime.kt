@@ -130,7 +130,8 @@ private fun LocalDateTime.nextDayOfWeek(
                 incrementedDayOfWeek in onDaysOfWeek -> incrementedDayOfWeek
                 else -> incrementedDayOfWeek.incrementUntilMatch(onDaysOfWeek)
             }
-            val nextScheduledDayOfMonth = day + dayOfWeek.daysUntil(nextMatchedDayOfWeek)
+            val nextScheduledDayOfMonth =
+                day + (if (increment) 1 else 0) + incrementedDayOfWeek.daysUntil(nextMatchedDayOfWeek)
             when {
                 nextScheduledDayOfMonth == day -> this
                 nextScheduledDayOfMonth <= month.numberOfDays(year) -> copy(
