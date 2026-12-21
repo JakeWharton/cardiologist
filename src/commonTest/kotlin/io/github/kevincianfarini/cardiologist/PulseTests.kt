@@ -263,4 +263,35 @@ class PulseTests {
         val duration = testTimeSource.measureTime { pulse.beat {  } }
         assertEquals(expected = 1.minutes, actual = duration)
     }
+
+    @Test
+    fun schedulePulse_day_of_week_advances_one_week_from_same_day() = runTest {
+        var index = 0
+        val scheduledInstants = listOf(
+            Instant.parse("2026-12-27T04:00:00Z"),
+            Instant.parse("2027-01-03T04:00:00Z"),
+        )
+        val occurredInstants = listOf(
+            Instant.parse("2026-12-27T04:00:00Z"),
+            Instant.parse("2027-01-03T04:00:00Z"),
+        )
+        val clock = listOf(
+            Instant.parse("2026-12-20T05:00:00Z"), // Initial reference for nextMatch; a Sunday, one hour past the 4AM beat.
+            Instant.parse("2026-12-27T04:00:00Z"), // After delay in delayUntil.
+            Instant.parse("2026-12-27T04:00:00Z"), // During emission of the first beat.
+            Instant.parse("2026-12-27T04:00:00Z"), // Initial reference for delayUntil before the second beat.
+            Instant.parse("2027-01-03T04:00:00Z"), // After delay in delayUntil.
+            Instant.parse("2027-01-03T04:00:00Z"), // During emission of the second beat.
+        ).asClock()
+        val pulse = clock.schedulePulse {
+            atHours(4)
+            atMinutes(0)
+            atSeconds(0)
+            onDaysOfWeek(DayOfWeek.SUNDAY)
+        }
+        pulse.take(2).beat { scheduled ->
+            assertEquals(expected = scheduledInstants[index], scheduled)
+            assertEquals(expected = occurredInstants[index++], clock.now())
+        }
+    }
 }
